@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # a mesma base da imagem; o Playwright fixado não suporta versões mais novas
     timeout-minutes: 15
     defaults:
       run:
