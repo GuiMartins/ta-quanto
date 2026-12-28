@@ -13,7 +13,7 @@ App Android que compara preços dos encartes de cinco mercados: Guanabara, Dom A
 | Dom Atacadista | Encarte da loja (imagens) e ofertas do clube Meu Dom | Só no encarte |
 | Rede Economia | PDF do encarte no site oficial | Sim |
 | Armazém do Grão | Página de ofertas da loja online | Não |
-| Serra Azul | Encarte que você compartilha pelo WhatsApp | Sim |
+| Serra Azul | Encarte que chega pelo WhatsApp | Sim |
 
 Cada página de encarte é lida pela IA uma vez só. Repetir a busca do mesmo encarte não gasta cota.
 
@@ -46,6 +46,16 @@ Se você preencher `API_TOKEN`, a tabela no navegador deixa de abrir, mas o app 
 2. Em **Ajustes**, digite o IP do servidor e toque em **Conectar**.
 
 ## Usar encartes do WhatsApp
+
+### Sozinho (Serra Azul e Armazém do Grão)
+
+1. Entre uma vez nas ofertas do mercado no WhatsApp: a [comunidade do Serra Azul](https://linktr.ee/SerraAzulComunidades) da sua cidade e o "Receba Ofertas pelo WhatsApp" do [Armazém do Grão](https://linktr.ee/armazem_do_grao).
+2. No WhatsApp, deixe ligados o download automático de fotos e a opção de mostrar mídia na galeria.
+3. No app, em **Ajustes**, ligue **Enviar sozinho** e permita o acesso a todas as fotos.
+
+De hora em hora o celular lê o texto das imagens novas do WhatsApp e manda ao servidor só as que têm o nome do mercado, a palavra oferta e pelo menos três preços. As outras não saem do celular. Se o servidor estiver fora de alcance, o app tenta de novo na próxima rodada. PDF e vídeo não entram: compartilhe à mão.
+
+### À mão
 
 Abra a imagem ou o PDF, toque em **Compartilhar**, escolha **Tá Quanto?** e diga de qual mercado é. Dá para mandar várias páginas de uma vez. Serve para qualquer mercado, inclusive quando um site sair do ar.
 

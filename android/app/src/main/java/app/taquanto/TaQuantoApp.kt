@@ -2,6 +2,7 @@ package app.taquanto
 
 import android.app.Application
 import app.taquanto.dados.Preferencias
+import app.taquanto.dados.ProcurarEncartesWorker
 import app.taquanto.dados.Repositorio
 import app.taquanto.dados.Servidor
 import app.taquanto.dados.SincronizarWorker
@@ -24,4 +25,7 @@ class TaQuantoApp : Application() {
         super.onCreate()
         SincronizarWorker.agendar(this)
     }
+
+    fun agendarEncartes(ligado: Boolean) =
+        if (ligado) ProcurarEncartesWorker.agendar(this) else ProcurarEncartesWorker.cancelar(this)
 }

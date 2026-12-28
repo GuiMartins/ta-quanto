@@ -5,10 +5,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "ajustes")
@@ -18,6 +20,7 @@ data class Ajustes(
     val usarClube: Boolean = false,
     val mercadosDesligados: Set<String> = emptySet(),
     val buscasRecentes: List<String> = emptyList(),
+    val encartesAutomaticos: Boolean = false,
 ) {
     val configurado: Boolean get() = conexao.endereco.isNotBlank()
 }
@@ -29,6 +32,8 @@ class Preferencias(private val contexto: Context) {
         val usarClube = booleanPreferencesKey("usar_clube")
         val desligados = stringSetPreferencesKey("mercados_desligados")
         val recentes = stringPreferencesKey("buscas_recentes")
+        val encartes = booleanPreferencesKey("encartes_automaticos")
+        val ultimaImagem = longPreferencesKey("ultima_imagem")
     }
 
     val ajustes: Flow<Ajustes> = contexto.dataStore.data.map { p ->
@@ -37,6 +42,7 @@ class Preferencias(private val contexto: Context) {
             usarClube = p[Chaves.usarClube] ?: false,
             mercadosDesligados = p[Chaves.desligados].orEmpty(),
             buscasRecentes = p[Chaves.recentes].orEmpty().lines().filter { it.isNotBlank() },
+            encartesAutomaticos = p[Chaves.encartes] ?: false,
         )
     }
 
@@ -49,6 +55,17 @@ class Preferencias(private val contexto: Context) {
 
     suspend fun usarClube(ligado: Boolean) {
         contexto.dataStore.edit { it[Chaves.usarClube] = ligado }
+    }
+
+    suspend fun encartesAutomaticos(ligado: Boolean) {
+        contexto.dataStore.edit { it[Chaves.encartes] = ligado }
+    }
+
+    /** Hora, em segundos, da última imagem do WhatsApp já conferida. */
+    suspend fun ultimaImagem(): Long = contexto.dataStore.data.first()[Chaves.ultimaImagem] ?: 0L
+
+    suspend fun lembrarImagem(recebidaEm: Long) {
+        contexto.dataStore.edit { it[Chaves.ultimaImagem] = recebidaEm }
     }
 
     suspend fun ligarMercado(id: String, ligado: Boolean) {

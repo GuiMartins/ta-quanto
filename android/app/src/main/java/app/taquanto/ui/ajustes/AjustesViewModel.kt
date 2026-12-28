@@ -18,6 +18,7 @@ data class AjustesEstado(
     val endereco: String = "",
     val codigo: String = "",
     val usarClube: Boolean = false,
+    val encartesAutomaticos: Boolean = false,
     val conectando: Boolean = false,
     val erro: String? = null,
     val conectado: Boolean = false,
@@ -26,6 +27,7 @@ data class AjustesEstado(
 class AjustesViewModel(
     private val repositorio: Repositorio,
     private val preferencias: Preferencias,
+    private val agendarEncartes: (Boolean) -> Unit,
 ) : ViewModel() {
     private val _estado = MutableStateFlow(AjustesEstado())
     val estado: StateFlow<AjustesEstado> = _estado.asStateFlow()
@@ -38,6 +40,7 @@ class AjustesViewModel(
                     endereco = salvos.conexao.endereco,
                     codigo = salvos.conexao.codigo,
                     usarClube = salvos.usarClube,
+                    encartesAutomaticos = salvos.encartesAutomaticos,
                     conectado = salvos.configurado,
                 )
             }
@@ -53,6 +56,14 @@ class AjustesViewModel(
         viewModelScope.launch { preferencias.usarClube(ligado) }
     }
 
+    fun encartesAutomaticos(ligado: Boolean) {
+        _estado.update { it.copy(encartesAutomaticos = ligado) }
+        viewModelScope.launch {
+            preferencias.encartesAutomaticos(ligado)
+            agendarEncartes(ligado)
+        }
+    }
+
     fun conectar() {
         val atual = _estado.value
         if (atual.conectando || atual.endereco.isBlank()) return
@@ -61,6 +72,7 @@ class AjustesViewModel(
             try {
                 repositorio.conectar(Conexao(atual.endereco, atual.codigo))
                 _estado.update { it.copy(conectando = false, conectado = true) }
+                if (_estado.value.encartesAutomaticos) agendarEncartes(true)
             } catch (e: ErroServidor) {
                 _estado.update { it.copy(conectando = false, erro = e.message) }
             }
@@ -68,6 +80,6 @@ class AjustesViewModel(
     }
 
     companion object {
-        val Fabrica = fabrica { AjustesViewModel(it.repositorio, it.preferencias) }
+        val Fabrica = fabrica { AjustesViewModel(it.repositorio, it.preferencias, it::agendarEncartes) }
     }
 }

@@ -75,6 +75,10 @@
     <string name="ajustes_precos">Preços</string>
     <string name="ajustes_clube">Usar preço de clube</string>
     <string name="ajustes_clube_texto">Ligue se você tem cadastro nos clubes dos mercados.</string>
+    <string name="ajustes_encartes">Encartes do WhatsApp</string>
+    <string name="ajustes_whatsapp">Enviar sozinho</string>
+    <string name="ajustes_whatsapp_texto">Serra Azul e Armazém do Grão. O celular confere as imagens recebidas e manda só os encartes ao servidor.</string>
+    <string name="ajustes_whatsapp_recusado">Para funcionar, permita o acesso a todas as fotos nos ajustes do Android.</string>
     <string name="ajustes_aviso">Os preços vêm dos encartes e a leitura pode errar. Confira na loja antes de contar com o preço.</string>
 
     <string name="enviar_titulo">De qual mercado é?</string>

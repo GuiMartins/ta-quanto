@@ -23,6 +23,8 @@ android {
         targetSdk = 36
         versionCode = segredo("VERSAO_CODIGO")?.toInt() ?: 1
         versionName = "1.0.$versionCode"
+        // O leitor de texto pesa uns 11 MB por tipo de processador; celular usa só estes.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -75,6 +77,7 @@ dependencies {
     implementation(libs.androidx.navigation)
     implementation(libs.androidx.work)
     implementation(libs.kotlinx.serialization)
+    implementation(libs.mlkit.texto)
     implementation(libs.okhttp)
 
     testImplementation(libs.junit)

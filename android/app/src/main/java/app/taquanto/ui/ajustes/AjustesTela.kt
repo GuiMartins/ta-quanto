@@ -1,5 +1,8 @@
 package app.taquanto.ui.ajustes
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,8 +22,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -28,9 +35,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.taquanto.R
+import app.taquanto.dados.ImagensDoWhatsApp
 import app.taquanto.ui.Subtitulo
 import app.taquanto.ui.Titulo
 
@@ -94,22 +103,28 @@ fun AjustesTela(
         }
 
         Subtitulo(stringResource(R.string.ajustes_precos), Modifier.padding(top = 20.dp))
-        Row(
-            Modifier.fillMaxWidth()
-                .toggleable(estado.usarClube, role = Role.Switch, onValueChange = vm::usarClube)
-                .padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.ajustes_clube), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.ajustes_clube_texto),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = estado.usarClube, onCheckedChange = null)
+        Opcao(R.string.ajustes_clube, R.string.ajustes_clube_texto, estado.usarClube, vm::usarClube)
+
+        Subtitulo(stringResource(R.string.ajustes_encartes), Modifier.padding(top = 20.dp))
+        val contexto = LocalContext.current
+        var permitido by remember { mutableStateOf(ImagensDoWhatsApp.permitido(contexto)) }
+        var recusado by remember { mutableStateOf(false) }
+        // A permissão pode mudar nos ajustes do Android enquanto o app está aberto.
+        LifecycleResumeEffect(Unit) {
+            permitido = ImagensDoWhatsApp.permitido(contexto)
+            onPauseOrDispose {}
+        }
+        val pedirFotos = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { aceitou ->
+            permitido = aceitou
+            recusado = !aceitou
+            if (aceitou) vm.encartesAutomaticos(true)
+        }
+        Opcao(
+            R.string.ajustes_whatsapp,
+            if (recusado && !permitido) R.string.ajustes_whatsapp_recusado else R.string.ajustes_whatsapp_texto,
+            estado.encartesAutomaticos && permitido,
+        ) { ligado ->
+            if (ligado && !permitido) pedirFotos.launch(ImagensDoWhatsApp.PERMISSAO) else vm.encartesAutomaticos(ligado)
         }
 
         Text(
@@ -118,5 +133,26 @@ fun AjustesTela(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun Opcao(@StringRes titulo: Int, @StringRes texto: Int, ligada: Boolean, aoMudar: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
+            .toggleable(ligada, role = Role.Switch, onValueChange = aoMudar)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(titulo), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(texto),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = ligada, onCheckedChange = null)
     }
 }

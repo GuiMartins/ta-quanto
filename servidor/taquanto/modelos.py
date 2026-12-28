@@ -22,7 +22,7 @@ MERCADOS: dict[str, Mercado] = {
             "Serra Azul",
             "https://linktr.ee/rededesupermercadoserraazul",
             False,
-            "Divulga as ofertas só por WhatsApp e redes sociais. Compartilhe o encarte com o app.",
+            "Divulga as ofertas só por WhatsApp e redes sociais.",
         ),
         Mercado("rede_economia", "Rede Economia", "https://www.redeconomia.com.br/encartes/", True),
         Mercado(
