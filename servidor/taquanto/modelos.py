@@ -58,3 +58,7 @@ class Coleta:
 
 class ErroColeta(Exception):
     """Falha esperada, com mensagem que pode aparecer para a pessoa no app."""
+
+
+class FonteIndisponivel(ErroColeta):
+    """Falha que se repetiria nas próximas páginas, como cota esgotada ou chave recusada."""

@@ -17,6 +17,8 @@ App Android que compara preços dos encartes de cinco mercados: Guanabara, Dom A
 
 Cada página de encarte é lida pela IA uma vez só. Repetir a busca do mesmo encarte não gasta cota.
 
+A leitura pode usar a sua assinatura do Claude, sem cobrança por uso: o servidor roda o Claude Code oficial com um token seu, e isso conta no limite do seu plano. Se o limite acabar, ele passa para o Gemini, se houver chave.
+
 A chave grátis do Gemini permitia 20 leituras por dia em dezembro de 2026. Um encarte novo do Dom tem umas 13 páginas, então cabe, mas com pouca folga. Se a cota acabar, as páginas que faltam são lidas nas próximas coletas.
 
 ## Instalar
@@ -29,12 +31,12 @@ A chave grátis do Gemini permitia 20 leituras por dia em dezembro de 2026. Um e
 
 ### 2. Servidor no ZimaOS
 
-1. Crie uma chave de IA: Gemini em <https://aistudio.google.com/apikey> ou Claude em <https://platform.claude.com>.
-2. No `docker-compose.yml`, preencha a chave e, se precisar, troque `DOM_LOJA` e o nome do usuário na linha `image`.
+1. Escolha quem lê os encartes. Com assinatura do Claude, rode `claude setup-token` no computador e copie o token, que vale um ano. Para o Gemini grátis, crie uma chave em <https://aistudio.google.com/apikey>. Dá para usar os dois.
+2. No `docker-compose.yml`, preencha o token ou a chave e, se precisar, troque `DOM_LOJA` e o nome do usuário na linha `image`.
 3. No ZimaOS, use a instalação personalizada e importe o arquivo.
 4. Abra `http://IP-DO-SERVIDOR:8077`. A tabela mostra o andamento de cada mercado.
 
-Não envie para o GitHub o `docker-compose.yml` com a chave preenchida.
+Não envie para o GitHub o `docker-compose.yml` com o token ou a chave preenchidos.
 
 Se você preencher `API_TOKEN`, a tabela no navegador deixa de abrir, mas o app continua funcionando com o código.
 
@@ -58,8 +60,9 @@ Abra a imagem ou o PDF, toque em **Compartilhar**, escolha **Tá Quanto?** e dig
 
 | Variável | Padrão | Para quê |
 |---|---|---|
-| `GEMINI_API_KEY` | | Chave do Gemini. Se as duas estiverem preenchidas, esta é usada |
-| `ANTHROPIC_API_KEY` | | Chave do Claude |
+| `CLAUDE_CODE_OAUTH_TOKEN` | | Token da assinatura do Claude. É a primeira opção |
+| `GEMINI_API_KEY` | | Chave do Gemini. Segunda opção |
+| `ANTHROPIC_API_KEY` | | Chave da API do Claude, cobrada por uso. Última opção |
 | `GEMINI_MODELO` | `gemini-3.8-flash` | Modelo do Gemini |
 | `CLAUDE_MODELO` | `claude-sonnet-5-6` | Modelo do Claude |
 | `DOM_LOJA` | `teresopolis` | Loja do Dom |

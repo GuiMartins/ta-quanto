@@ -15,14 +15,15 @@ from datetime import date, timedelta
 import httpx
 
 from .banco import Banco
+from .claude_code import ClaudeCode
 from .config import Config
-from .imagens import paginas
-from .modelos import Coleta, ErroColeta, Oferta
+from .imagens import paginas, reduzida
+from .modelos import Coleta, ErroColeta, FonteIndisponivel, Oferta
 from .texto import PRECO_MAXIMO, eh_por_kg, limpar
 
 log = logging.getLogger(__name__)
 VERSAO_INSTRUCOES = "1"  # mude para forçar uma nova leitura das páginas já vistas
-PAGINAS_POR_VEZ = 3  # cada página leva de 1 a 4 minutos; mais que isso esbarra na cota por minuto
+PAGINAS_POR_VEZ = 3  # cada página leva até 4 minutos; mais que isso esbarra na cota por minuto
 
 INSTRUCOES = """\
 A imagem é uma página de encarte de supermercado brasileiro. Liste todas as ofertas com preço visível.
@@ -74,16 +75,27 @@ ESQUEMA = {
 class LeitorDeEncarte:
     def __init__(self, config: Config, banco: Banco, http: httpx.Client, espera=time.sleep):
         self._config, self._banco, self._http, self._espera = config, banco, http, espera
+        # Na ordem de uso: se uma fonte falhar, a página passa para a seguinte. A paga fica por último.
+        self._fontes = {}
+        if config.plano_token:
+            plano = ClaudeCode(config.pasta_dados / "claude-code", config.plano_token, config.claude_modelo, http)
+            self._fontes["plano"] = lambda jpeg, instrucoes: plano.ler(jpeg, instrucoes, ESQUEMA)
+        if config.gemini_chave:
+            self._fontes["gemini"] = lambda jpeg, instrucoes: self._pela_api(jpeg, instrucoes, gemini=True)
+        if config.claude_chave:
+            self._fontes["claude"] = lambda jpeg, instrucoes: self._pela_api(jpeg, instrucoes, gemini=False)
+        self._fora: dict[str, str] = {}  # fontes que não adianta tentar de novo nesta leitura
 
     @property
     def disponivel(self) -> bool:
-        return bool(self._config.gemini_chave or self._config.claude_chave)
+        return bool(self._fontes)
 
     def ler(self, arquivos: list[bytes], hoje: date) -> Coleta:
         if not self.disponivel:
-            raise ErroColeta("Falta a chave da IA no servidor (GEMINI_API_KEY ou ANTHROPIC_API_KEY).")
+            raise ErroColeta("Falta configurar a IA no servidor (CLAUDE_CODE_OAUTH_TOKEN ou GEMINI_API_KEY).")
         todas = [pagina for arquivo in arquivos for pagina in paginas(arquivo)]
         coleta, lidas, ultimo_erro = Coleta(), [], ""
+        self._fora = {}
         with ThreadPoolExecutor(PAGINAS_POR_VEZ) as equipe:
             leituras = [equipe.submit(self._ler_pagina, pagina, hoje) for pagina in todas]
         for leitura in leituras:  # na ordem do encarte, para a capa vir primeiro
@@ -115,8 +127,24 @@ class LeitorDeEncarte:
         return bruto
 
     def _perguntar(self, jpeg: bytes, instrucoes: str) -> dict:
-        imagem = base64.b64encode(jpeg).decode()
-        gemini = bool(self._config.gemini_chave)
+        erros = []
+        for nome, perguntar in self._fontes.items():
+            if nome not in self._fora:
+                try:
+                    bruto = perguntar(jpeg, instrucoes)
+                    if not isinstance(bruto, dict) or not isinstance(bruto.get("ofertas"), list):
+                        raise ErroColeta("A IA respondeu em um formato inesperado.")
+                    return bruto
+                except FonteIndisponivel as erro:
+                    self._fora[nome] = str(erro)
+                except ErroColeta as erro:
+                    erros.append(str(erro))
+                    continue
+            erros.append(self._fora[nome])
+        raise ErroColeta(" ".join(dict.fromkeys(erros)))
+
+    def _pela_api(self, jpeg: bytes, instrucoes: str, gemini: bool) -> dict:
+        imagem = base64.b64encode(reduzida(jpeg)).decode()
         url, cabecalhos, corpo = (
             self._pedido_gemini(imagem, instrucoes) if gemini else self._pedido_claude(imagem, instrucoes)
         )
@@ -132,10 +160,7 @@ class LeitorDeEncarte:
                 partes = [p for p in dados["content"] if p["type"] == "text"]
             if not completo:
                 raise ErroColeta("A IA não terminou de ler uma página.")
-            bruto = json.loads("".join(p.get("text", "") for p in partes))
-            if not isinstance(bruto, dict) or not isinstance(bruto.get("ofertas"), list):
-                raise ValueError("formato inesperado")
-            return bruto
+            return json.loads("".join(p.get("text", "") for p in partes))
         except (KeyError, IndexError, TypeError, ValueError) as erro:
             raise ErroColeta("A IA respondeu em um formato inesperado.") from erro
 
@@ -185,10 +210,10 @@ class LeitorDeEncarte:
                 log.warning("IA respondeu %s (tentativa %s)", r.status_code, tentativa + 1)
                 if r.status_code == 429 and "PerDay" in r.text:
                     # Esperar um minuto não adianta: a cota do dia só volta no dia seguinte.
-                    raise ErroColeta(
-                        "A cota diária da IA acabou. As páginas que faltam ficam para a próxima coleta.")
+                    raise FonteIndisponivel(
+                        "A cota diária do Gemini acabou. As páginas que faltam ficam para a próxima coleta.")
                 if r.status_code in (401, 403):
-                    raise ErroColeta("O serviço de IA recusou a chave. Confira no servidor.")
+                    raise FonteIndisponivel("O serviço de IA recusou a chave. Confira no servidor.")
                 if r.status_code == 404:
                     raise ErroColeta("O modelo de IA configurado não existe mais. Troque no servidor.")
                 if r.status_code != 429 and r.status_code < 500:

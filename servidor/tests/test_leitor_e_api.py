@@ -47,7 +47,7 @@ def claude(dados):
 
 
 def leitor(responder, **config):
-    config = config or {"gemini_chave": "k"}
+    config = {"plano_token": "", **(config or {"gemini_chave": "k", "claude_chave": ""})}
     pausas = []
     http = httpx.Client(transport=httpx.MockTransport(responder))
     banco = Banco(":memory:")
@@ -139,7 +139,7 @@ def test_validade_absurda_e_ignorada():
 
 @pytest.fixture
 def servidor():
-    config = Config(token="segredo", gemini_chave="k", claude_chave="")
+    config = Config(token="segredo", plano_token="", gemini_chave="k", claude_chave="")
     http = httpx.Client(transport=httpx.MockTransport(lambda p: gemini(
         {**RESPOSTA, "valido_de": None, "valido_ate": None})))
     estado = {"guanabara": lambda hoje: Coleta([

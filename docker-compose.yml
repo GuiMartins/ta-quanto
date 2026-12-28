@@ -12,7 +12,9 @@ services:
       - dados:/dados
     environment:
       TZ: America/Sao_Paulo
-      # Chave da IA. Preencha uma das duas.
+      # Leitura dos encartes. O token usa a sua assinatura do Claude (rode "claude setup-token").
+      # O Gemini grátis serve sozinho ou de reserva. A ANTHROPIC_API_KEY é cobrada por uso.
+      CLAUDE_CODE_OAUTH_TOKEN: ""
       GEMINI_API_KEY: ""
       ANTHROPIC_API_KEY: ""
       # Loja do Dom: o final do endereço em domatacadista.net/encartes/lojas/...

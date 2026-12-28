@@ -29,6 +29,8 @@ class Config:
     # O Dom publica um encarte por loja. É o final do endereço em
     # domatacadista.net/encartes/lojas/<loja>.
     dom_loja: str = field(default_factory=lambda: _texto("DOM_LOJA", "teresopolis"))
+    # Token de "claude setup-token": usa a assinatura do Claude, sem cobrança por uso.
+    plano_token: str = field(default_factory=lambda: _texto("CLAUDE_CODE_OAUTH_TOKEN"))
     gemini_chave: str = field(default_factory=lambda: _texto("GEMINI_API_KEY"))
     gemini_modelo: str = field(default_factory=lambda: _texto("GEMINI_MODELO", "gemini-3.8-flash"))
     claude_chave: str = field(default_factory=lambda: _texto("ANTHROPIC_API_KEY"))
