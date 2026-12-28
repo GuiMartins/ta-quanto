@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A cor evita o clarão branco enquanto o Compose carrega. -->
+    <style name="Tema.TaQuanto" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/janela</item>
+    </style>
+</resources>

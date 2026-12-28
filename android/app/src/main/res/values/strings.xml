@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tá Quanto?</string>
+
+    <string name="aba_buscar">Buscar</string>
+    <string name="aba_mercados">Mercados</string>
+    <string name="aba_ajustes">Ajustes</string>
+
+    <string name="buscar_titulo">Tá quanto?</string>
+    <string name="buscar_dica">Arroz 5 kg, café, leite…</string>
+    <string name="buscar_limpar">Limpar busca</string>
+    <string name="buscar_recentes">Buscas recentes</string>
+    <string name="buscar_recentes_apagar">Apagar</string>
+    <string name="buscar_comece">Comece por aqui</string>
+    <string-array name="sugestoes">
+        <item>Arroz 5 kg</item>
+        <item>Feijão</item>
+        <item>Café 500 g</item>
+        <item>Leite 1 L</item>
+        <item>Frango</item>
+        <item>Sabão em pó</item>
+    </string-array>
+    <plurals name="buscar_ofertas">
+        <item quantity="one">%1$d oferta valendo hoje</item>
+        <item quantity="other">%1$d ofertas valendo hoje</item>
+    </plurals>
+    <string name="buscar_todos_tamanhos">Todos</string>
+    <string name="buscar_por_medida">Comparar por %1$s</string>
+    <string name="buscar_por_unidade">Comparar por unidade</string>
+    <string name="buscar_sem_oferta">Sem oferta: %1$s</string>
+    <string name="buscar_todas">Todas as ofertas encontradas</string>
+    <string name="buscar_nada_titulo">Nenhum encarte tem isso hoje</string>
+    <string name="buscar_nada_texto">Tente só o nome do produto, sem marca nem tamanho.</string>
+    <string name="buscar_nada_carregado_titulo">Ainda não há ofertas</string>
+    <string name="buscar_nada_carregado_texto">Veja na aba Mercados se o servidor já leu os encartes.</string>
+    <string name="buscar_ver_mercados">Ver mercados</string>
+    <string name="conectar_titulo">Conecte ao seu servidor</string>
+    <string name="conectar_texto">É ele que lê os encartes. O app guarda uma cópia e funciona sem internet dentro do mercado.</string>
+    <string name="conectar_botao">Conectar</string>
+
+    <string name="oferta_ate">até %1$s</string>
+    <string name="oferta_clube">%1$s no clube</string>
+    <string name="oferta_preco_clube">preço de clube</string>
+    <string name="oferta_normal">%1$s sem clube</string>
+    <string name="oferta_diferenca">+%1$s</string>
+    <string name="oferta_mesmo_preco">mesmo preço</string>
+    <string name="oferta_por">%1$s/%2$s</string>
+    <string name="oferta_mais_barato">Mais barato: %1$s</string>
+
+    <string name="mercados_titulo">Mercados</string>
+    <string name="mercados_explicacao">Desligue os que você não quer comparar.</string>
+    <string name="mercados_atualizar">Buscar encartes agora</string>
+    <string name="mercados_atualizando">Lendo encartes…</string>
+    <string name="mercados_enviar">Enviar encarte</string>
+    <string name="mercados_comparar">Comparar %1$s</string>
+    <string name="mercados_vazio">A lista aparece depois que o app conectar ao servidor.</string>
+    <plurals name="mercados_ofertas">
+        <item quantity="one">%1$d oferta</item>
+        <item quantity="other">%1$d ofertas</item>
+    </plurals>
+    <string name="mercados_sem_ofertas">Sem ofertas</string>
+    <string name="mercados_quando">atualizado %1$s</string>
+    <string name="quando_hoje">hoje às %1$s</string>
+    <string name="quando_ontem">ontem às %1$s</string>
+    <string name="quando_dia">em %1$s às %2$s</string>
+
+    <string name="ajustes_titulo">Ajustes</string>
+    <string name="ajustes_servidor">Servidor</string>
+    <string name="ajustes_endereco">Endereço</string>
+    <string name="ajustes_endereco_dica">192.168.0.10</string>
+    <string name="ajustes_codigo">Código de acesso (se tiver)</string>
+    <string name="ajustes_conectar">Conectar</string>
+    <string name="ajustes_conectando">Conectando…</string>
+    <string name="ajustes_conectado">Conectado</string>
+    <string name="ajustes_precos">Preços</string>
+    <string name="ajustes_clube">Usar preço de clube</string>
+    <string name="ajustes_clube_texto">Ligue se você tem cadastro nos clubes dos mercados.</string>
+    <string name="ajustes_aviso">Os preços vêm dos encartes e a leitura pode errar. Confira na loja antes de contar com o preço.</string>
+
+    <string name="enviar_titulo">De qual mercado é?</string>
+    <plurals name="enviar_paginas">
+        <item quantity="one">%1$d arquivo para ler</item>
+        <item quantity="other">%1$d arquivos para ler</item>
+    </plurals>
+    <string name="enviar_botao">Enviar para leitura</string>
+    <string name="enviar_enviando">Enviando…</string>
+    <string name="enviar_feito_titulo">Encarte enviado</string>
+    <string name="enviar_feito_texto">O servidor está lendo os preços. Em alguns minutos eles aparecem na busca.</string>
+    <string name="enviar_fechar">Fechar</string>
+    <string name="enviar_sem_arquivo">Não veio nenhuma imagem ou PDF nesse compartilhamento.</string>
+    <string name="enviar_sem_servidor">Abra o app e conecte ao servidor antes de enviar um encarte.</string>
+</resources>

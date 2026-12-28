@@ -1,0 +1,35 @@
+name: ta-quanto
+
+services:
+  servidor:
+    image: ghcr.io/guimartins/ta-quanto-servidor:latest
+    container_name: ta-quanto
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8077:8077"
+    volumes:
+      - dados:/dados
+    environment:
+      TZ: America/Sao_Paulo
+      # Chave da IA. Preencha uma das duas.
+      GEMINI_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
+      # Loja do Dom: o final do endereço em domatacadista.net/encartes/lojas/...
+      DOM_LOJA: teresopolis
+      # Quando buscar os encartes.
+      HORARIOS: "06:30,13:00"
+      # Opcional: se preencher, digite o mesmo código no app.
+      API_TOKEN: ""
+
+volumes:
+  dados:
+
+x-casaos:
+  architectures: [amd64]
+  main: servidor
+  title:
+    en_us: Tá Quanto
+  port_map: "8077"
+  scheme: http
+  index: /
